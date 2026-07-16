@@ -449,8 +449,24 @@ pick(1);
 
 // ---------- bottom-scroll gag ----------
 let gagFired = false;
+let gagUnlocked = false;
 const gagEl = document.getElementById("gag");
 const gagAudio = document.getElementById("gagAudio");
+
+// Arm the audio on the first click/tap anywhere — browsers only allow
+// sound after a user gesture, so we borrow the first one silently.
+function unlockGag(){
+  if(gagUnlocked) return;
+  gagAudio.muted = true;
+  gagAudio.play().then(()=>{
+    gagAudio.pause();
+    gagAudio.currentTime = 0;
+    gagAudio.muted = false;
+    gagUnlocked = true;
+  }).catch(()=>{ gagAudio.muted = false; });
+}
+["pointerdown","touchstart","keydown"].forEach(ev=>
+  document.addEventListener(ev, unlockGag, {passive:true}));
 
 function playGag(){
   gagAudio.currentTime = 0;
