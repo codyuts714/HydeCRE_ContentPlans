@@ -128,6 +128,42 @@
   footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
          font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 
+  /* ---------- locked state veils ---------- */
+  .veil{position:relative}
+  .veil::after{content:"Spin to unlock";position:absolute;inset:0;z-index:5;border-radius:14px;
+    background:rgba(233,185,79,.85);display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#141005;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .7s ease}
+  body.locked .veil::after{opacity:1}
+  body.locked .veil{pointer-events:none;user-select:none}
+  body.locked #rays,body.locked .branch-label{opacity:.15;transition:opacity .7s ease}
+  #rays,.branch-label{transition:opacity .7s ease}
+  body.locked .mobilebar{display:none !important}
+
+  /* ---------- discount spinner ---------- */
+  .spinner{background:var(--panel-2);border:1px solid var(--gold);border-radius:14px;padding:20px;margin-top:14px;
+           text-align:center;position:relative;max-height:420px;overflow:hidden;
+           transition:max-height .7s ease,opacity .5s ease,padding .7s ease,margin .7s ease,border-width .7s ease}
+  .spinner.done{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-top:0;border-width:0;pointer-events:none}
+  .spinner h4{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+  .reels{display:flex;justify-content:center;align-items:center;gap:10px;margin:16px 0 6px}
+  .reel{width:62px;height:78px;background:#0B0906;border:2px solid var(--gold-deep);border-radius:10px;
+        overflow:hidden;color:var(--cream)}
+  .strip{will-change:transform}
+  .reel .cell{height:74px;display:flex;align-items:center;justify-content:center;
+        font-family:var(--mono);font-size:42px;font-weight:600}
+  .reel.blur .strip{filter:blur(1.5px)}
+  .reel.hit{color:var(--gold);border-color:var(--gold);animation:reelPop .3s ease}
+  @keyframes reelPop{50%{transform:scale(1.14)}}
+  .pct{font-family:var(--mono);font-size:38px;color:var(--gold);font-weight:600}
+  .spinbtn{background:var(--gold);color:#141005;border:none;border-radius:10px;padding:12px 34px;margin-top:8px;
+           font-family:var(--sans);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+           transition:transform .2s ease,box-shadow .2s ease}
+  .spinbtn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 22px rgba(233,185,79,.28)}
+  .spinbtn:disabled{opacity:.45;cursor:default}
+  .spinmsg{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+           margin-top:12px;min-height:1.3em}
+
   /* ---------- bottom gag popup ---------- */
   .gag{position:fixed;inset:0;z-index:200;background:rgba(11,9,6,.88);backdrop-filter:blur(6px);
        display:none;align-items:center;justify-content:center;padding:24px}
@@ -172,7 +208,7 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="wrap">
 
   <header>
@@ -215,6 +251,20 @@
         </ul>
       </div>
 
+      <!-- discount spinner gate -->
+      <div class="spinner" id="spinner">
+        <div class="eyebrow">One Spin Only</div>
+        <h4>Spin for a Discount</h4>
+        <div class="reels">
+          <div class="reel" id="r0"><div class="strip"><div class="cell">?</div></div></div>
+          <div class="reel" id="r1"><div class="strip"><div class="cell">?</div></div></div>
+          <div class="reel" id="r2"><div class="strip"><div class="cell">?</div></div></div>
+          <div class="pct">%</div>
+        </div>
+        <button class="spinbtn" id="spinBtn" onclick="spin()">Spin</button>
+        <div class="spinmsg" id="spinMsg">Your final price depends on this. No pressure.</div>
+      </div>
+
       <svg id="rays" viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
         <circle cx="300" cy="6" r="5"/>
         <path id="ray0" d="M300,6 C300,45 160,45 160,84"/>
@@ -222,7 +272,7 @@
       </svg>
       <div class="branch-label">Choose your path</div>
 
-      <div class="options" role="radiogroup" aria-label="Plan options">
+      <div class="options veil" role="radiogroup" aria-label="Plan options">
         <button class="opt" id="opt0" role="radio" aria-checked="false" onclick="pick(0)">
           <div class="tag">Path 01</div>
           <h4>YouTube + Dedicated Reel Day</h4>
@@ -241,7 +291,7 @@
 
       <!-- strategy session: required -->
       <div class="section-head">The Blueprint · Included in Every Path</div>
-      <div class="strategy">
+      <div class="strategy veil">
         <span class="req">Required</span>
         <div class="eyebrow">Monthly Strategy Session</div>
         <h4>Where the Content Gets Built</h4>
@@ -251,7 +301,7 @@
 
       <!-- meta ads: optional add-on -->
       <div class="section-head">Amplify · Optional Add-On</div>
-      <div class="meta">
+      <div class="meta veil">
         <button class="opt" id="metaOpt" role="switch" aria-checked="false" onclick="toggleMeta()">
           <span class="toggle" id="metaToggle">+ Add</span>
           <div class="tag">Meta Ads</div>
@@ -263,7 +313,7 @@
 
       <!-- growth ideas -->
       <div class="section-head">Ideas on How to Grow · Where This Goes Next</div>
-      <div class="playbook">
+      <div class="playbook veil">
         <div class="play">
           <div class="num">01</div>
           <h5>Reels as Trailers, Not Reposts</h5>
@@ -327,6 +377,7 @@
   </div>
 </div>
 <audio id="gagAudio" src="song.mp3" preload="auto"></audio>
+<audio id="spinAudio" src="spin.mp3" preload="auto"></audio>
 
 <script>
 const STRATEGY = 150;
@@ -358,6 +409,7 @@ const plans = [
 
 let current = 1;
 let metaOn = false;
+let unlocked = false;
 const fmt = n => "$" + n.toLocaleString("en-US");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastTotal = 0;
@@ -375,6 +427,25 @@ function animateNumber(el, from, to){
 }
 
 function render(){
+  if(!unlocked){
+    document.getElementById("price").textContent = fmt(2500);
+    lastTotal = 2500;
+    const bd0 = document.getElementById("breakdown");
+    bd0.innerHTML = "<div><span>YouTube retainer — current plan</span><b>"+fmt(2500)+"</b></div>";
+    document.getElementById("pieces").textContent = 4;
+    document.getElementById("yearly").textContent = 48;
+    document.getElementById("days").textContent  = 1;
+    document.getElementById("reels").textContent = 0;
+    const ul0 = document.getElementById("incl");
+    ul0.innerHTML = "";
+    ["4 long-form YouTube videos","AI-designed thumbnails","Full captions","Publishing & posting handled"].forEach(txt=>{
+      const li = document.createElement("li");
+      li.textContent = txt;
+      ul0.appendChild(li);
+    });
+    document.getElementById("fine").textContent = "Spin above to unlock your 2026 options and final pricing.";
+    return;
+  }
   const p = plans[current];
   const total = p.price + STRATEGY + (metaOn ? META : 0);
   animateNumber(document.getElementById("price"), lastTotal || total, total);
@@ -389,9 +460,10 @@ function render(){
     ["Monthly strategy session", STRATEGY]
   ];
   if(metaOn) rows.push(["Meta ads management", META]);
+  rows.push(["Discount (as spun)", "−$0"]);
   rows.forEach(([l,v])=>{
     const d = document.createElement("div");
-    d.innerHTML = "<span>"+l+"</span><b>"+fmt(v)+"</b>";
+    d.innerHTML = "<span>"+l+"</span><b>"+(typeof v === "number" ? fmt(v) : v)+"</b>";
     bd.appendChild(d);
   });
 
@@ -435,6 +507,11 @@ function toggleMeta(){
 }
 
 function lockIn(){
+  if(!unlocked){
+    document.getElementById("spinMsg").textContent = "Spin first — house rules.";
+    document.getElementById("spinner").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
   const p = plans[current];
   const total = p.price + STRATEGY + (metaOn ? META : 0);
   let msg = "Locking it in: " + p.label + " + monthly strategy session";
@@ -443,6 +520,79 @@ function lockIn(){
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const sep = isIOS ? "&" : "?";
   window.location.href = "sms:+15624442877" + sep + "body=" + encodeURIComponent(msg);
+}
+
+// ---------- discount spinner ----------
+let spinning = false;
+
+function buildStrip(reel, target, count, extraAfter){
+  const strip = document.createElement("div");
+  strip.className = "strip";
+  const cells = [];
+  for(let i=0;i<count;i++){
+    cells.push(((target - (count-1-i)) % 10 + 10) % 10);
+  }
+  if(extraAfter !== undefined) cells.push(extraAfter);
+  strip.innerHTML = cells.map(c=>'<div class="cell">'+c+'</div>').join("");
+  reel.innerHTML = "";
+  reel.appendChild(strip);
+  return strip;
+}
+
+function spin(){
+  if(spinning || unlocked) return;
+  spinning = true;
+  const btn = document.getElementById("spinBtn");
+  btn.disabled = true;
+  const msg = document.getElementById("spinMsg");
+  msg.textContent = "Spinning…";
+  const reels = [0,1,2].map(i=>document.getElementById("r"+i));
+  const targets = [1,0,0];        // lands on 100 first
+  const counts  = [30,39,48];     // strip lengths ≈ constant roll speed
+  const durs    = [3.0,3.9,4.8];  // stagger the stops left → right
+  const strips = reels.map((r,i)=>buildStrip(r, targets[i], counts[i], i===0 ? 0 : undefined));
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    strips.forEach((s,i)=>{
+      const h = s.children[0].getBoundingClientRect().height;
+      const end = -(counts[i]-1)*h;
+      if(reduceMotion){
+        s.style.transform = "translateY("+end+"px)";
+      }else{
+        reels[i].classList.add("blur");
+        s.style.transition = "transform "+durs[i]+"s cubic-bezier(.12,.65,.28,1)";
+        s.style.transform = "translateY("+end+"px)";
+      }
+      setTimeout(()=>{
+        reels[i].classList.remove("blur");
+        reels[i].classList.remove("hit"); void reels[i].offsetWidth;
+        reels[i].classList.add("hit");
+      }, reduceMotion ? 200*(i+1) : durs[i]*1000);
+    });
+  }));
+
+  setTimeout(()=>{ msg.textContent = "100%?! JACKPOT?!"; }, reduceMotion ? 900 : 4900);
+  setTimeout(()=>{
+    const s0 = strips[0];
+    const h = s0.children[0].getBoundingClientRect().height;
+    s0.style.transition = "transform .45s cubic-bezier(.3,1.5,.4,1)";
+    s0.style.transform = "translateY("+(-(counts[0])*h)+"px)";
+    reels[0].classList.remove("hit"); void reels[0].offsetWidth;
+    reels[0].classList.add("hit");
+    msg.textContent = "Discount: 000%";
+    const sa = document.getElementById("spinAudio");
+    sa.currentTime = 0;
+    sa.play().catch(()=>{});
+  }, reduceMotion ? 1500 : 6100);
+  setTimeout(()=>{
+    unlocked = true;
+    document.body.classList.remove("locked");
+    btn.textContent = "Spun";
+    render();
+  }, reduceMotion ? 2300 : 7300);
+  setTimeout(()=>{
+    document.getElementById("spinner").classList.add("done");
+  }, reduceMotion ? 3100 : 8300);
 }
 
 pick(1);
@@ -485,7 +635,7 @@ function closeGag(e){
 
 const gagObserver = new IntersectionObserver((entries)=>{
   entries.forEach(entry=>{
-    if(entry.isIntersecting && !gagFired){
+    if(entry.isIntersecting && !gagFired && unlocked){
       gagFired = true;
       gagEl.classList.add("show");
       playGag();
