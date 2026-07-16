@@ -273,14 +273,14 @@
       <div class="branch-label">Choose your path</div>
 
       <div class="options veil" role="radiogroup" aria-label="Plan options">
-        <button class="opt" id="opt0" role="radio" aria-checked="false" onclick="pick(0)">
+        <button class="opt active" id="opt0" role="radio" aria-checked="true" onclick="pick(0)">
           <div class="tag">Path 01</div>
           <h4>YouTube + Dedicated Reel Day</h4>
           <div class="delta">+$1,950 / mo</div>
           <div class="note">A second on-location shoot day built just for reels — fresh looks, properties, and settings that separate them from the YouTube series. Same $325/reel package rate plus the dedicated shoot day.</div>
         </button>
 
-        <button class="opt active" id="opt1" role="radio" aria-checked="true" onclick="pick(1)">
+        <button class="opt" id="opt1" role="radio" aria-checked="false" onclick="pick(1)">
           <span class="rec">Best Value</span>
           <div class="tag">Path 02</div>
           <h4>YouTube + Reels, Same-Day</h4>
@@ -340,12 +340,12 @@
     <!-- deal sheet -->
     <aside class="sheet" aria-live="polite">
       <div class="eyebrow">Your Deal Sheet</div>
-      <div class="total"><span id="price">$3,950</span><small> / mo</small></div>
+      <div class="total"><span id="price">$4,600</span><small> / mo</small></div>
       <div class="breakdown" id="breakdown"></div>
       <div class="stats">
         <div class="stat"><div class="n" id="pieces">8</div><div class="l">Pieces / month</div></div>
         <div class="stat"><div class="n" id="yearly">96</div><div class="l">Pieces / year</div></div>
-        <div class="stat"><div class="n" id="days">1</div><div class="l">Shoot days / mo</div></div>
+        <div class="stat"><div class="n" id="days">2</div><div class="l">Shoot days / mo</div></div>
         <div class="stat"><div class="n" id="reels">4</div><div class="l">Reels / month</div></div>
       </div>
       <ul id="incl"></ul>
@@ -362,8 +362,8 @@
 
 <div class="mobilebar">
   <div class="ml">
-    <div class="plan" id="mbPlan">YouTube + Reels (Same-Day)</div>
-    <div class="amt"><span id="mbAmt">$3,950</span><small> /mo</small></div>
+    <div class="plan" id="mbPlan">YouTube + Dedicated Reel Day</div>
+    <div class="amt"><span id="mbAmt">$4,600</span><small> /mo</small></div>
   </div>
   <button class="go" onclick="lockIn()">Lock it in</button>
 </div>
@@ -407,7 +407,7 @@ const plans = [
   }
 ];
 
-let current = 1;
+let current = 0;
 let metaOn = false;
 let unlocked = false;
 const fmt = n => "$" + n.toLocaleString("en-US");
@@ -595,7 +595,7 @@ function spin(){
   }, reduceMotion ? 3100 : 8300);
 }
 
-pick(1);
+pick(0);
 
 // ---------- bottom-scroll gag ----------
 let gagFired = false;
@@ -605,17 +605,21 @@ const gagAudio = document.getElementById("gagAudio");
 
 // Arm the audio on the first click/tap anywhere — browsers only allow
 // sound after a user gesture, so we borrow the first one silently.
+// iOS requires each element to be primed, so both sounds get unlocked.
+const spinAudioEl = document.getElementById("spinAudio");
 function unlockGag(){
   if(gagUnlocked) return;
-  gagAudio.muted = true;
-  gagAudio.play().then(()=>{
-    gagAudio.pause();
-    gagAudio.currentTime = 0;
-    gagAudio.muted = false;
-    gagUnlocked = true;
-  }).catch(()=>{ gagAudio.muted = false; });
+  [gagAudio, spinAudioEl].forEach((a, idx)=>{
+    a.muted = true;
+    a.play().then(()=>{
+      a.pause();
+      a.currentTime = 0;
+      a.muted = false;
+      if(idx === 0) gagUnlocked = true;
+    }).catch(()=>{ a.muted = false; });
+  });
 }
-["pointerdown","touchstart","keydown"].forEach(ev=>
+["pointerdown","touchstart","click","keydown"].forEach(ev=>
   document.addEventListener(ev, unlockGag, {passive:true}));
 
 function playGag(){
@@ -642,8 +646,13 @@ const gagObserver = new IntersectionObserver((entries)=>{
       gagObserver.disconnect();
     }
   });
-},{threshold:0.6});
-gagObserver.observe(document.querySelector("footer"));
+},{threshold:0.25});
+// Mobile: fire when the final price block scrolls into view.
+// Desktop: the sheet is pinned on-screen the whole time, so use the footer.
+const gagTarget = window.matchMedia("(max-width:900px)").matches
+  ? document.querySelector(".sheet")
+  : document.querySelector("footer");
+gagObserver.observe(gagTarget);
 
 </script>
 </body>
