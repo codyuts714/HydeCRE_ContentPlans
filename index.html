@@ -128,6 +128,39 @@
   footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
          font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 
+  /* ---------- bottom gag popup ---------- */
+  .gag{position:fixed;inset:0;z-index:200;background:rgba(11,9,6,.88);backdrop-filter:blur(6px);
+       display:none;align-items:center;justify-content:center;padding:24px}
+  .gag.show{display:flex;animation:gagIn .35s ease}
+  @keyframes gagIn{from{opacity:0}to{opacity:1}}
+  .gag .inner{position:relative;max-width:min(520px,92vw);text-align:center}
+  .gag img{width:100%;height:auto;border-radius:16px;border:2px solid var(--gold);
+           box-shadow:0 20px 80px rgba(233,185,79,.35);animation:gagPop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes gagPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .gag .x{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:99px;border:none;
+          background:var(--gold);color:#141005;font-size:18px;font-weight:800;cursor:pointer;line-height:1}
+  .gag .sound{margin-top:14px;background:transparent;border:1px solid var(--gold);color:var(--gold);
+              border-radius:99px;padding:9px 18px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;
+              text-transform:uppercase;cursor:pointer;display:none}
+  .gag .sound.show{display:inline-block}
+
+  /* ---------- mobile sticky total bar ---------- */
+  .mobilebar{display:none}
+  @media (max-width:900px){
+    body{padding-bottom:92px}
+    .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+      background:rgba(22,18,12,.97);backdrop-filter:blur(8px);border-top:1px solid var(--gold-deep);
+      padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+      align-items:center;justify-content:space-between;gap:14px}
+    .mobilebar .ml{min-width:0}
+    .mobilebar .plan{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mobilebar .amt{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--gold);line-height:1.2}
+    .mobilebar .amt small{font-size:12px;color:var(--muted);font-weight:500}
+    .mobilebar .go{flex:none;background:var(--gold);color:#141005;border:none;border-radius:8px;padding:11px 16px;
+      font-family:var(--sans);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+  }
+
   @media (max-width:900px){
     .grid{grid-template-columns:1fr}
     .sheet{position:static}
@@ -190,19 +223,19 @@
       <div class="branch-label">Choose your path</div>
 
       <div class="options" role="radiogroup" aria-label="Plan options">
-        <button class="opt active" id="opt0" role="radio" aria-checked="true" onclick="pick(0)">
-          <span class="rec">Best Value</span>
+        <button class="opt" id="opt0" role="radio" aria-checked="false" onclick="pick(0)">
           <div class="tag">Path 01</div>
-          <h4>YouTube + Reels, Same-Day</h4>
-          <div class="delta">+$1,300 / mo</div>
-          <div class="note">4 vertical reels captured during your existing shoot day. Package rate: $325/reel — a single reel books at $650. No extra day on your calendar, double the content from the same session.</div>
-        </button>
-
-        <button class="opt" id="opt1" role="radio" aria-checked="false" onclick="pick(1)">
-          <div class="tag">Path 02</div>
           <h4>YouTube + Dedicated Reel Day</h4>
           <div class="delta">+$1,950 / mo</div>
           <div class="note">A second on-location shoot day built just for reels — fresh looks, properties, and settings that separate them from the YouTube series. Same $325/reel package rate plus the dedicated shoot day.</div>
+        </button>
+
+        <button class="opt active" id="opt1" role="radio" aria-checked="true" onclick="pick(1)">
+          <span class="rec">Best Value</span>
+          <div class="tag">Path 02</div>
+          <h4>YouTube + Reels, Same-Day</h4>
+          <div class="delta">+$1,300 / mo</div>
+          <div class="note">4 vertical reels captured during your existing shoot day. Package rate: $325/reel — a single reel books at $650. No extra day on your calendar, double the content from the same session.</div>
         </button>
       </div>
 
@@ -277,21 +310,29 @@
   </footer>
 </div>
 
+<div class="mobilebar">
+  <div class="ml">
+    <div class="plan" id="mbPlan">YouTube + Reels (Same-Day)</div>
+    <div class="amt"><span id="mbAmt">$3,950</span><small> /mo</small></div>
+  </div>
+  <button class="go" onclick="lockIn()">Lock it in</button>
+</div>
+
+<!-- bottom-scroll gag -->
+<div class="gag" id="gag" onclick="closeGag(event)">
+  <div class="inner" onclick="event.stopPropagation()">
+    <button class="x" onclick="closeGag()" aria-label="Close">×</button>
+    <img src="funny.png" alt="">
+    <button class="sound" id="gagSound" onclick="playGag()">🔊 Tap for sound</button>
+  </div>
+</div>
+<audio id="gagAudio" src="song.mp3" preload="auto"></audio>
+
 <script>
 const STRATEGY = 150;
 const META = 750;
 
 const plans = [
-  {
-    label:"YouTube + Reels (Same-Day)", price:3800, pieces:8, days:1, reelsN:4,
-    incl:[
-      ["Everything in the YouTube retainer",1],
-      ["4 vertical reels / month",1],
-      ["Captured same-day — zero extra time on your calendar",1],
-      ["Reels captioned, formatted & posted",1],
-      ["Consistent weekly presence on IG / TikTok / Shorts",1]
-    ]
-  },
   {
     label:"YouTube + Dedicated Reel Day", price:4450, pieces:8, days:2, reelsN:4,
     incl:[
@@ -302,10 +343,20 @@ const plans = [
       ["Reels captioned, formatted & posted",1],
       ["Consistent weekly presence on IG / TikTok / Shorts",1]
     ]
+  },
+  {
+    label:"YouTube + Reels (Same-Day)", price:3800, pieces:8, days:1, reelsN:4,
+    incl:[
+      ["Everything in the YouTube retainer",1],
+      ["4 vertical reels / month",1],
+      ["Captured same-day — zero extra time on your calendar",1],
+      ["Reels captioned, formatted & posted",1],
+      ["Consistent weekly presence on IG / TikTok / Shorts",1]
+    ]
   }
 ];
 
-let current = 0;
+let current = 1;
 let metaOn = false;
 const fmt = n => "$" + n.toLocaleString("en-US");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -327,6 +378,8 @@ function render(){
   const p = plans[current];
   const total = p.price + STRATEGY + (metaOn ? META : 0);
   animateNumber(document.getElementById("price"), lastTotal || total, total);
+  animateNumber(document.getElementById("mbAmt"), lastTotal || total, total);
+  document.getElementById("mbPlan").textContent = p.label + (metaOn ? " + Meta Ads" : "");
   lastTotal = total;
 
   const bd = document.getElementById("breakdown");
@@ -392,7 +445,40 @@ function lockIn(){
   window.location.href = "sms:+15624442877" + sep + "body=" + encodeURIComponent(msg);
 }
 
-pick(0);
+pick(1);
+
+// ---------- bottom-scroll gag ----------
+let gagFired = false;
+const gagEl = document.getElementById("gag");
+const gagAudio = document.getElementById("gagAudio");
+
+function playGag(){
+  gagAudio.currentTime = 0;
+  gagAudio.play().then(()=>{
+    document.getElementById("gagSound").classList.remove("show");
+  }).catch(()=>{
+    document.getElementById("gagSound").classList.add("show");
+  });
+}
+
+function closeGag(e){
+  if(e && e.target !== gagEl) return;
+  gagEl.classList.remove("show");
+  gagAudio.pause();
+}
+
+const gagObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting && !gagFired){
+      gagFired = true;
+      gagEl.classList.add("show");
+      playGag();
+      gagObserver.disconnect();
+    }
+  });
+},{threshold:0.6});
+gagObserver.observe(document.querySelector("footer"));
+
 </script>
 </body>
 </html>
